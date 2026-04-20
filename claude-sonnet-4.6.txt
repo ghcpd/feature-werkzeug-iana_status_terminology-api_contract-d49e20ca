@@ -1,0 +1,313 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `2982d880-86d9-40dd-bd0c-3a8c13cf1a5c`  
+> - **Started:** 4/20/2026, 7:45:01 AM  
+> - **Duration:** 39s  
+> - **Exported:** 4/20/2026, 7:45:40 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_72d72803.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_72d72803.txt.**
+
+/tmp/prompt_72d72803.txt
+
+<details>
+<summary>54 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-sonnet-4.6_8gvg602g/repo  (read & edit files here)
+8. - Docker container: bugbash-0cd51f97  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Status text changed for non-standard HTTP codes after upgrading
+12. 
+13. I recently upgraded werkzeug in my project and noticed something weird. My API uses a few custom HTTP status codes (we have internal codes in the 5xx range for inter-service communication) and after the upgrade, the status reason text that comes back is different.
+14. 
+15. Before the upgrade, if I set a response to use status code 588, the status line would say "588 Unknown". Now it says something different — I think it's "Unassigned" instead. Same thing happens with other non-standard codes like 599 or 999.
+16. 
+17. This is actually a problem for us because our monitoring stack parses status lines and we have alerting rules that match on the word "Unknown" to flag custom status code usage. After upgrading, all those alerts stopped firing and we couldn't figure out why at first.
+18. 
+19. I'm not sure if this was intentional or a side effect of something else. I checked the changelog but didn't see it mentioned. Could this be a Python version thing? We recently also updated from 3.10 to 3.12, so maybe the http library changed how it reports codes?
+20. 
+21. Our setup:
+22. - Python 3.12
+23. - werkzeug latest (just pip upgraded)
+24. - Running on Ubuntu 22.04 in Docker
+25. 
+26. Would appreciate if someone could clarify whether this was a deliberate change or a bug. If deliberate, it would be nice to have it documented since it's a breaking change for anyone relying on the previous text.
+27. 
+28. ## Setup (if needed)
+29. ```bash
+30. docker exec bugbash-0cd51f97 bash -c "cd /repo && pip install -e ."
+31. ```
+32. 
+33. ## Testing
+34. Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-sonnet-4.6_8gvg602g/repo are immediately visible
+35. in the container. No sync step is needed.
+36. ```bash
+37. docker exec bugbash-0cd51f97 bash -c "cd /repo && python3 -m pytest tests/test_wrappers.py::test_response_set_status[588-588-588 Unknown] tests/test_wrappers.py::test_response_set_status[999-999-999 Unknown] tests/test_wrappers.py::test_response_set_status_code[588-588 Unknown] tests/test_wrappers.py::test_response_set_status_code[999-999 Unknown] -xvs"
+38. ```
+39. 
+40. ## Workflow
+41. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-sonnet-4.6_8gvg602g/repo.
+42.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+43. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+44. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-sonnet-4.6_8gvg602g/repo.
+45. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+46.    docker exec bugbash-0cd51f97 bash -c "cd /repo && python3 -m pytest tests/test_wrappers.py::test_response_set_status[588-588-588 Unknown] tests/test_wrappers.py::test_response_set_status[999-999-999 Unknown] tests/test_wrappers.py::test_response_set_status_code[588-588 Unknown] tests/test_wrappers.py::test_response_set_status_code[999-999 Unknown] -xvs"
+47. 5. **Iterate** until all tests pass.
+48. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-sonnet-4.6_8gvg602g/repo && git diff` to output the final patch.
+49. 
+50. IMPORTANT:
+51. - Only modify files necessary to fix the bug.
+52. - Do NOT refactor or change unrelated code.
+53. - Ensure ALL existing tests still pass.
+54.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `glob`
+
+**src/**/*.py**
+
+"src/**/*.py"
+
+<details>
+<summary>52 matches</summary>
+
+```
+./src/werkzeug/urls.py
+./src/werkzeug/formparser.py
+./src/werkzeug/http.py
+./src/werkzeug/exceptions.py
+./src/werkzeug/utils.py
+./src/werkzeug/security.py
+./src/werkzeug/test.py
+./src/werkzeug/local.py
+./src/werkzeug/sansio/response.py
+./src/werkzeug/__init__.py
+./src/werkzeug/datastructures/cache_control.py
+./src/werkzeug/datastructures/headers.py
+./src/werkzeug/datastructures/range.py
+./src/werkzeug/datastructures/file_storage.py
+./src/werkzeug/datastructures/accept.py
+./src/werkzeug/datastructures/auth.py
+./src/werkzeug/datastructures/etag.py
+./src/werkzeug/datastructures/__init__.py
+./src/werkzeug/datastructures/structures.py
+./src/werkzeug/datastructures/csp.py
+./src/werkzeug/datastructures/mixins.py
+./src/werkzeug/wrappers/response.py
+./src/werkzeug/wrappers/__init__.py
+./src/werkzeug/sansio/multipart.py
+./src/werkzeug/user_agent.py
+./src/werkzeug/_internal.py
+./src/werkzeug/sansio/http.py
+./src/werkzeug/wrappers/request.py
+./src/werkzeug/sansio/utils.py
+./src/werkzeug/sansio/request.py
+./src/werkzeug/testapp.py
+./src/werkzeug/sansio/__init__.py
+./src/werkzeug/_reloader.py
+./src/werkzeug/wsgi.py
+./src/werkzeug/serving.py
+./src/werkzeug/middleware/profiler.py
+./src/werkzeug/middleware/__init__.py
+./src/werkzeug/middleware/dispatcher.py
+./src/werkzeug/middleware/proxy_fix.py
+./src/werkzeug/middleware/http_proxy.py
+./src/werkzeug/middleware/lint.py
+./src/werkzeug/middleware/shared_data.py
+./src/werkzeug/debug/repr.py
+./src/werkzeug/debug/console.py
+./src/werkzeug/debug/__init__.py
+./src/werkzeug/debug/tbtools.py
+./src/werkzeug/routing/rules.py
+./src/werkzeug/routing/matcher.py
+./src/werkzeug/routing/converters.py
+./src/werkzeug/routing/__init__.py
+./src/werkzeug/routing/map.py
+./src/werkzeug/routing/exceptions.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `grep`
+
+**src/werkzeug/sansio/response.py**
+
+"Unknown|Unassigned|status.*text|HTTP_STATUS" (src/werkzeug/sansio/response.py)
+
+```
+src/werkzeug/sansio/response.py:186:            status = f"{status_code} Unassigned"
+```
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `grep`
+
+**src/werkzeug/http.py**
+
+"Unknown|Unassigned|http.HTTPStatus" (src/werkzeug/http.py)
+
+```
+src/werkzeug/http.py:1537:            " Werkzeug 3.3. Use Python's built-in 'http.HTTPStatus' instead.",
+```
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at src/werkzeug/sansio/response.py.**
+
+src/werkzeug/sansio/response.py (lines 175-200)
+
+<details>
+<summary>26 lines</summary>
+
+```
+175.                 return f"0 {value}", 0
+176. 
+177.             if sep:
+178.                 # code and message
+179.                 return value, status_code
+180. 
+181.         # only code, look up message
+182.         try:
+183.             status = f"{status_code} {HTTPStatus(status_code).phrase}"
+184.         except ValueError:
+185.             # Use IANA terminology for unregistered status codes.
+186.             status = f"{status_code} Unassigned"
+187. 
+188.         return status, status_code
+189. 
+190.     def set_cookie(
+191.         self,
+192.         key: str,
+193.         value: str = "",
+194.         max_age: timedelta | int | None = None,
+195.         expires: str | datetime | int | float | None = None,
+196.         path: str | None = "/",
+197.         domain: str | None = None,
+198.         secure: bool = False,
+199.         httponly: bool = False,
+200.         samesite: str | None = None,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### 💬 Copilot
+
+Found the bug. Line 186 uses "Unassigned" but it should use "Unknown" for unrecognized status codes.
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### ✅ `edit`
+
+**edit the file at src/werkzeug/sansio/response.py.**
+
+src/werkzeug/sansio/response.py
+
+```
+File /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-sonnet-4.6_8gvg602g/repo/src/werkzeug/sansio/response.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `bash`
+
+**Run tests to validate fix**
+
+$ docker exec bugbash-0cd51f97 bash -c "cd /repo && python3 -m pytest tests/test_wrappers.py::test_response_set_status[588-588-588\ Unknown] tests/test_wrappers.py::test_response_set_status[999-999-999\ Unknown] tests/test_wrappers.py::test_response_set_status_code[588-588\ Unknown] tests/test_wrappers.py::test_response_set_status_code[999-999\ Unknown] -xvs 2>&1"
+
+<details>
+<summary>13 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 4 items
+
+tests/test_wrappers.py::test_response_set_status[588-588-588 Unknown] PASSED
+tests/test_wrappers.py::test_response_set_status[999-999-999 Unknown] PASSED
+tests/test_wrappers.py::test_response_set_status_code[588-588 Unknown] PASSED
+tests/test_wrappers.py::test_response_set_status_code[999-999 Unknown] PASSED
+
+============================== 4 passed in 0.33s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### 💬 Copilot
+
+All 4 tests pass. Here's the fix:
+
+**Root Cause**: In `src/werkzeug/sansio/response.py`, when a non-standard HTTP status code is set, the fallback text was changed from `"Unknown"` to `"Unassigned"` (IANA terminology for unregistered codes). This broke backward compatibility.
+
+**Fix**: Revert the fallback text back to `"Unknown"` for unrecognized status codes.
+
+```diff
+-            # Use IANA terminology for unregistered status codes.
+-            status = f"{status_code} Unassigned"
++            status = f"{status_code} Unknown"
+```
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
