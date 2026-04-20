@@ -182,8 +182,7 @@ class Response:
         try:
             status = f"{status_code} {HTTPStatus(status_code).phrase}"
         except ValueError:
-            # Use IANA terminology for unregistered status codes.
-            status = f"{status_code} Unassigned"
+            status = f"{status_code} Unknown"
 
         return status, status_code
 
