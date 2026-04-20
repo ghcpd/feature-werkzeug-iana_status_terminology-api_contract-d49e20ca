@@ -1,0 +1,321 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `cd766915-8e02-4fc9-93de-8b23e6979623`  
+> - **Started:** 4/20/2026, 7:45:01 AM  
+> - **Duration:** 50s  
+> - **Exported:** 4/20/2026, 7:45:52 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_eac8e019.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_eac8e019.txt.**
+
+/tmp/prompt_eac8e019.txt
+
+<details>
+<summary>54 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo  (read & edit files here)
+8. - Docker container: bugbash-503e8655  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Status text changed for non-standard HTTP codes after upgrading
+12. 
+13. I recently upgraded werkzeug in my project and noticed something weird. My API uses a few custom HTTP status codes (we have internal codes in the 5xx range for inter-service communication) and after the upgrade, the status reason text that comes back is different.
+14. 
+15. Before the upgrade, if I set a response to use status code 588, the status line would say "588 Unknown". Now it says something different — I think it's "Unassigned" instead. Same thing happens with other non-standard codes like 599 or 999.
+16. 
+17. This is actually a problem for us because our monitoring stack parses status lines and we have alerting rules that match on the word "Unknown" to flag custom status code usage. After upgrading, all those alerts stopped firing and we couldn't figure out why at first.
+18. 
+19. I'm not sure if this was intentional or a side effect of something else. I checked the changelog but didn't see it mentioned. Could this be a Python version thing? We recently also updated from 3.10 to 3.12, so maybe the http library changed how it reports codes?
+20. 
+21. Our setup:
+22. - Python 3.12
+23. - werkzeug latest (just pip upgraded)
+24. - Running on Ubuntu 22.04 in Docker
+25. 
+26. Would appreciate if someone could clarify whether this was a deliberate change or a bug. If deliberate, it would be nice to have it documented since it's a breaking change for anyone relying on the previous text.
+27. 
+28. ## Setup (if needed)
+29. ```bash
+30. docker exec bugbash-503e8655 bash -c "cd /repo && pip install -e ."
+31. ```
+32. 
+33. ## Testing
+34. Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo are immediately visible
+35. in the container. No sync step is needed.
+36. ```bash
+37. docker exec bugbash-503e8655 bash -c "cd /repo && python3 -m pytest tests/test_wrappers.py::test_response_set_status[588-588-588 Unknown] tests/test_wrappers.py::test_response_set_status[999-999-999 Unknown] tests/test_wrappers.py::test_response_set_status_code[588-588 Unknown] tests/test_wrappers.py::test_response_set_status_code[999-999 Unknown] -xvs"
+38. ```
+39. 
+40. ## Workflow
+41. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo.
+42.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+43. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+44. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo.
+45. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+46.    docker exec bugbash-503e8655 bash -c "cd /repo && python3 -m pytest tests/test_wrappers.py::test_response_set_status[588-588-588 Unknown] tests/test_wrappers.py::test_response_set_status[999-999-999 Unknown] tests/test_wrappers.py::test_response_set_status_code[588-588 Unknown] tests/test_wrappers.py::test_response_set_status_code[999-999 Unknown] -xvs"
+47. 5. **Iterate** until all tests pass.
+48. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo && git diff` to output the final patch.
+49. 
+50. IMPORTANT:
+51. - Only modify files necessary to fix the bug.
+52. - Do NOT refactor or change unrelated code.
+53. - Ensure ALL existing tests still pass.
+54.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src.**
+
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src
+
+```
+werkzeug
+```
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src**
+
+"Unknown|Unassigned|unknown_status|_status_phrase" (/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src)
+
+```
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src/werkzeug/exceptions.py:96:            return "Unknown"
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src/werkzeug/sansio/response.py:186:            status = f"{status_code} Unassigned"
+```
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src**
+
+"status.*code|status.*phrase|reason.*phrase|HTTP_STATUS" (/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src)
+
+<details>
+<summary>7 matches</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src/werkzeug/http.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src/werkzeug/utils.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src/werkzeug/test.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src/werkzeug/middleware/lint.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src/werkzeug/exceptions.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src/werkzeug/sansio/response.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src/werkzeug/wrappers/response.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### 💬 Copilot
+
+Found it. The issue is in `sansio/response.py` line 186 where it uses "Unassigned" instead of "Unknown" for non-standard status codes. Let me look at the context:
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src/werkzeug/sansio/response.py.**
+
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src/werkzeug/sansio/response.py (lines 170-200)
+
+<details>
+<summary>31 lines</summary>
+
+```
+170. 
+171.             try:
+172.                 status_code = int(code_str)
+173.             except ValueError:
+174.                 # only message
+175.                 return f"0 {value}", 0
+176. 
+177.             if sep:
+178.                 # code and message
+179.                 return value, status_code
+180. 
+181.         # only code, look up message
+182.         try:
+183.             status = f"{status_code} {HTTPStatus(status_code).phrase}"
+184.         except ValueError:
+185.             # Use IANA terminology for unregistered status codes.
+186.             status = f"{status_code} Unassigned"
+187. 
+188.         return status, status_code
+189. 
+190.     def set_cookie(
+191.         self,
+192.         key: str,
+193.         value: str = "",
+194.         max_age: timedelta | int | None = None,
+195.         expires: str | datetime | int | float | None = None,
+196.         path: str | None = "/",
+197.         domain: str | None = None,
+198.         secure: bool = False,
+199.         httponly: bool = False,
+200.         samesite: str | None = None,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### 💬 Copilot
+
+The fix is straightforward — change "Unassigned" back to "Unknown" on line 186.
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src/werkzeug/sansio/response.py.**
+
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src/werkzeug/sansio/response.py
+
+```
+File /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo/src/werkzeug/sansio/response.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### 💬 Copilot
+
+Now let me run the tests:
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### ✅ `bash`
+
+**Run specified tests**
+
+$ docker exec bugbash-503e8655 bash -c "cd /repo && python3 -m pytest 'tests/test_wrappers.py::test_response_set_status[588-588-588 Unknown]' 'tests/test_wrappers.py::test_response_set_status[999-999-999 Unknown]' 'tests/test_wrappers.py::test_response_set_status_code[588-588 Unknown]' 'tests/test_wrappers.py::test_response_set_status_code[999-999 Unknown]' -xvs"
+
+<details>
+<summary>13 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 4 items
+
+tests/test_wrappers.py::test_response_set_status[588-588-588 Unknown] PASSED
+tests/test_wrappers.py::test_response_set_status[999-999-999 Unknown] PASSED
+tests/test_wrappers.py::test_response_set_status_code[588-588 Unknown] PASSED
+tests/test_wrappers.py::test_response_set_status_code[999-999 Unknown] PASSED
+
+============================== 4 passed in 0.33s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### 💬 Copilot
+
+All 4 tests pass. Let me show the final diff:
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_claude-opus-4.6_w15ab7sd/repo && git diff
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/src/werkzeug/sansio/response.py b/src/werkzeug/sansio/response.py
+index f44c58b..ead6f84 100644
+--- a/src/werkzeug/sansio/response.py
++++ b/src/werkzeug/sansio/response.py
+@@ -182,8 +182,7 @@ class Response:
+         try:
+             status = f"{status_code} {HTTPStatus(status_code).phrase}"
+         except ValueError:
+-            # Use IANA terminology for unregistered status codes.
+-            status = f"{status_code} Unassigned"
++            status = f"{status_code} Unknown"
+ 
+         return status, status_code
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### 💬 Copilot
+
+**Fix:** Changed the fallback reason phrase for non-standard HTTP status codes from `"Unassigned"` (IANA terminology) back to `"Unknown"` in `src/werkzeug/sansio/response.py`. This restores the previous behavior where codes like 588 or 999 produce status lines like `"588 Unknown"` instead of `"588 Unassigned"`. All 4 tests pass.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
