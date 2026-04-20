@@ -1,0 +1,53 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/werkzeug
+- Local repo: /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo  (read & edit files here)
+- Docker container: bugbash-1059529e  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Status text changed for non-standard HTTP codes after upgrading
+
+I recently upgraded werkzeug in my project and noticed something weird. My API uses a few custom HTTP status codes (we have internal codes in the 5xx range for inter-service communication) and after the upgrade, the status reason text that comes back is different.
+
+Before the upgrade, if I set a response to use status code 588, the status line would say "588 Unknown". Now it says something different — I think it's "Unassigned" instead. Same thing happens with other non-standard codes like 599 or 999.
+
+This is actually a problem for us because our monitoring stack parses status lines and we have alerting rules that match on the word "Unknown" to flag custom status code usage. After upgrading, all those alerts stopped firing and we couldn't figure out why at first.
+
+I'm not sure if this was intentional or a side effect of something else. I checked the changelog but didn't see it mentioned. Could this be a Python version thing? We recently also updated from 3.10 to 3.12, so maybe the http library changed how it reports codes?
+
+Our setup:
+- Python 3.12
+- werkzeug latest (just pip upgraded)
+- Running on Ubuntu 22.04 in Docker
+
+Would appreciate if someone could clarify whether this was a deliberate change or a bug. If deliberate, it would be nice to have it documented since it's a breaking change for anyone relying on the previous text.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-1059529e bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-1059529e bash -c "cd /repo && python3 -m pytest tests/test_wrappers.py::test_response_set_status[588-588-588 Unknown] tests/test_wrappers.py::test_response_set_status[999-999-999 Unknown] tests/test_wrappers.py::test_response_set_status_code[588-588 Unknown] tests/test_wrappers.py::test_response_set_status_code[999-999 Unknown] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-1059529e bash -c "cd /repo && python3 -m pytest tests/test_wrappers.py::test_response_set_status[588-588-588 Unknown] tests/test_wrappers.py::test_response_set_status[999-999-999 Unknown] tests/test_wrappers.py::test_response_set_status_code[588-588 Unknown] tests/test_wrappers.py::test_response_set_status_code[999-999 Unknown] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
