@@ -1,0 +1,638 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `a9b0dc86-86f5-4d0c-8e28-0ed1b8d11418`  
+> - **Started:** 4/20/2026, 7:45:01 AM  
+> - **Duration:** 1m 16s  
+> - **Exported:** 4/20/2026, 7:46:18 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_48a8ce62.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief and scanning the repo context first so I can make the change cleanly.
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_48a8ce62.txt.**
+
+/tmp/prompt_48a8ce62.txt
+
+<details>
+<summary>54 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo  (read & edit files here)
+8. - Docker container: bugbash-1059529e  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Status text changed for non-standard HTTP codes after upgrading
+12. 
+13. I recently upgraded werkzeug in my project and noticed something weird. My API uses a few custom HTTP status codes (we have internal codes in the 5xx range for inter-service communication) and after the upgrade, the status reason text that comes back is different.
+14. 
+15. Before the upgrade, if I set a response to use status code 588, the status line would say "588 Unknown". Now it says something different — I think it's "Unassigned" instead. Same thing happens with other non-standard codes like 599 or 999.
+16. 
+17. This is actually a problem for us because our monitoring stack parses status lines and we have alerting rules that match on the word "Unknown" to flag custom status code usage. After upgrading, all those alerts stopped firing and we couldn't figure out why at first.
+18. 
+19. I'm not sure if this was intentional or a side effect of something else. I checked the changelog but didn't see it mentioned. Could this be a Python version thing? We recently also updated from 3.10 to 3.12, so maybe the http library changed how it reports codes?
+20. 
+21. Our setup:
+22. - Python 3.12
+23. - werkzeug latest (just pip upgraded)
+24. - Running on Ubuntu 22.04 in Docker
+25. 
+26. Would appreciate if someone could clarify whether this was a deliberate change or a bug. If deliberate, it would be nice to have it documented since it's a breaking change for anyone relying on the previous text.
+27. 
+28. ## Setup (if needed)
+29. ```bash
+30. docker exec bugbash-1059529e bash -c "cd /repo && pip install -e ."
+31. ```
+32. 
+33. ## Testing
+34. Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo are immediately visible
+35. in the container. No sync step is needed.
+36. ```bash
+37. docker exec bugbash-1059529e bash -c "cd /repo && python3 -m pytest tests/test_wrappers.py::test_response_set_status[588-588-588 Unknown] tests/test_wrappers.py::test_response_set_status[999-999-999 Unknown] tests/test_wrappers.py::test_response_set_status_code[588-588 Unknown] tests/test_wrappers.py::test_response_set_status_code[999-999 Unknown] -xvs"
+38. ```
+39. 
+40. ## Workflow
+41. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo.
+42.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+43. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+44. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo.
+45. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+46.    docker exec bugbash-1059529e bash -c "cd /repo && python3 -m pytest tests/test_wrappers.py::test_response_set_status[588-588-588 Unknown] tests/test_wrappers.py::test_response_set_status[999-999-999 Unknown] tests/test_wrappers.py::test_response_set_status_code[588-588 Unknown] tests/test_wrappers.py::test_response_set_status_code[999-999 Unknown] -xvs"
+47. 5. **Iterate** until all tests pass.
+48. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo && git diff` to output the final patch.
+49. 
+50. IMPORTANT:
+51. - Only modify files necessary to fix the bug.
+52. - Do NOT refactor or change unrelated code.
+53. - Ensure ALL existing tests still pass.
+54.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `bash`
+
+**Check git status and container image**
+
+$ git --no-pager status --short && printf '\nDEPS_IMAGE=%s\n' "$DEPS_IMAGE"
+
+```
+?? final_prompt.txt
+
+DEPS_IMAGE=
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### 💬 Copilot
+
+I found the issue brief; now I’m tracing where response status text is derived so I can patch the contract at the source rather than paper over symptoms.
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "Unknown|Unassigned|HTTPStatus|status_code|status =",
+  "path": "/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>50 lines</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/http.py:1537:            " Werkzeug 3.3. Use Python's built-in 'http.HTTPStatus' instead.",
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/utils.py:542:        if rv.status_code == 304:
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/test.py:1044:        if (response.status_code in {301, 302} and builder.method == "POST") or (
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/test.py:1045:            response.status_code == 303 and builder.method not in {"GET", "HEAD"}
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/test.py:1126:        while response.status_code in {301, 302, 303, 307, 308}:
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/test.py:1133:            new_redirect_entry = (response.location, response.status_code)
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/test.py:1137:                    f"Loop detected: A {response.status_code} redirect"
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/lint.py:173:            status_code, headers = self.headers_set
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/lint.py:177:            if status_code == 304:
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/lint.py:194:            elif 100 <= status_code < 200 or status_code == 204:
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/lint.py:197:                        f"{status_code} responses must have an empty content length.",
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/lint.py:203:                        f"{status_code} responses must not have a body.",
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/lint.py:304:        status_code_str = status.split(None, 1)[0]
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/lint.py:306:        if len(status_code_str) != 3 or not status_code_str.isdecimal():
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/lint.py:317:        status_code = int(status_code_str)
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/lint.py:319:        if status_code < 100:
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/lint.py:347:        return status_code, headers_obj
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:7:from http import HTTPStatus
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:93:    default_status = 200
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:113:        status: int | str | HTTPStatus | None = None,
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:136:            status = self.default_status
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:137:        self.status = status
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:143:    def status_code(self) -> int:
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:145:        return self._status_code
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:147:    @status_code.setter
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:148:    def status_code(self, code: int) -> None:
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:149:        self.status = code
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:157:    def status(self, value: str | int | HTTPStatus) -> None:
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:158:        self._status, self._status_code = self._clean_status(value)
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:160:    def _clean_status(self, value: str | int | HTTPStatus) -> tuple[str, int]:
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:161:        if isinstance(value, (int, HTTPStatus)):
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:162:            status_code = int(value)
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:172:                status_code = int(code_str)
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:179:                return value, status_code
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:183:            status = f"{status_code} {HTTPStatus(status_code).phrase}"
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:186:            status = f"{status_code} Unassigned"
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:188:        return status, status_code
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/exceptions.py:51:from http import HTTPStatus
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/exceptions.py:94:            return HTTPStatus(self.code or 0).phrase
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/exceptions.py:96:            return "Unknown"
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/wrappers/response.py:5:from http import HTTPStatus
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/wrappers/response.py:147:        status: int | str | HTTPStatus | None = None,
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/wrappers/response.py:466:        status = self.status_code
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/wrappers/response.py:495:        if 100 <= status < 200 or status == 204:
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/wrappers/response.py:500:        elif status == 304:
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/wrappers/response.py:534:        status = self.status_code
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/wrappers/response.py:636:        if self.status_code == 206:
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/wrappers/response.py:704:        self.status_code = 206
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/wrappers/response.py:773:                    self.status_code = 412
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/wrappers/response.py:775:                    self.status_code = 304
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo**
+
+"src/**/*.py" in /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo
+
+<details>
+<summary>52 matches</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/http.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/utils.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/security.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/test.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/_internal.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/multipart.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/http.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/utils.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/request.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/__init__.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/local.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/exceptions.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/formparser.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/urls.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/__init__.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/datastructures/cache_control.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/datastructures/headers.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/datastructures/range.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/datastructures/etag.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/datastructures/file_storage.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/datastructures/accept.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/datastructures/__init__.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/datastructures/auth.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/datastructures/structures.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/datastructures/csp.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/datastructures/mixins.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/user_agent.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/testapp.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/_reloader.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/wsgi.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/serving.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/debug/console.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/debug/__init__.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/debug/repr.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/debug/tbtools.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/wrappers/response.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/wrappers/__init__.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/wrappers/request.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/profiler.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/__init__.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/dispatcher.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/proxy_fix.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/http_proxy.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/lint.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/middleware/shared_data.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/routing/rules.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/routing/matcher.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/routing/converters.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/routing/__init__.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/routing/map.py
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/routing/exceptions.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py.**
+
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py (lines 150-195)
+
+<details>
+<summary>46 lines</summary>
+
+```
+150. 
+151.     @property
+152.     def status(self) -> str:
+153.         """The HTTP status code as a string."""
+154.         return self._status
+155. 
+156.     @status.setter
+157.     def status(self, value: str | int | HTTPStatus) -> None:
+158.         self._status, self._status_code = self._clean_status(value)
+159. 
+160.     def _clean_status(self, value: str | int | HTTPStatus) -> tuple[str, int]:
+161.         if isinstance(value, (int, HTTPStatus)):
+162.             status_code = int(value)
+163.         else:
+164.             value = value.strip()
+165. 
+166.             if not value:
+167.                 raise ValueError("Empty status argument")
+168. 
+169.             code_str, sep, _ = value.partition(" ")
+170. 
+171.             try:
+172.                 status_code = int(code_str)
+173.             except ValueError:
+174.                 # only message
+175.                 return f"0 {value}", 0
+176. 
+177.             if sep:
+178.                 # code and message
+179.                 return value, status_code
+180. 
+181.         # only code, look up message
+182.         try:
+183.             status = f"{status_code} {HTTPStatus(status_code).phrase}"
+184.         except ValueError:
+185.             # Use IANA terminology for unregistered status codes.
+186.             status = f"{status_code} Unassigned"
+187. 
+188.         return status, status_code
+189. 
+190.     def set_cookie(
+191.         self,
+192.         key: str,
+193.         value: str = "",
+194.         max_age: timedelta | int | None = None,
+195.         expires: str | datetime | int | float | None = None,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/exceptions.py.**
+
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/exceptions.py (lines 80-105)
+
+<details>
+<summary>26 lines</summary>
+
+```
+80.     def __init__(
+81.         self,
+82.         description: str | None = None,
+83.         response: SansIOResponse | None = None,
+84.     ) -> None:
+85.         super().__init__()
+86.         if description is not None:
+87.             self.description = description
+88.         self.response = response
+89. 
+90.     @property
+91.     def name(self) -> str:
+92.         """The status name."""
+93.         try:
+94.             return HTTPStatus(self.code or 0).phrase
+95.         except ValueError:
+96.             return "Unknown"
+97. 
+98.     def get_description(
+99.         self,
+100.         environ: WSGIEnvironment | None = None,
+101.         scope: dict[str, t.Any] | None = None,
+102.     ) -> str:
+103.         """Get the description."""
+104.         if self.description is None:
+105.             description = ""
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "Unassigned",
+  "path": "/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo",
+  "output_mode": "content",
+  "glob": "**/*.{py,rst,md}",
+  "-n": true,
+  "head_limit": 50
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py:186:            status = f"{status_code} Unassigned"
+```
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### 💬 Copilot
+
+I found the regression point: `SansIOResponse._clean_status` now hardcodes `"Unassigned"` for unknown codes, while the rest of Werkzeug still uses `"Unknown"` for the same condition. I’m checking the current behavior in the targeted cases, then I’ll make the smallest consistent fix.
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### ✅ `bash`
+
+**Run targeted pytest before fix**
+
+$ docker exec bugbash-1059529e bash -lc 'cd /repo && python3 -m pytest tests/test_wrappers.py::test_response_set_status[588-588-588\ Unknown] tests/test_wrappers.py::test_response_set_status[999-999-999\ Unknown] tests/test_wrappers.py::test_response_set_status_code[588-588\ Unknown] tests/test_wrappers.py::test_response_set_status_code[999-999\ Unknown] -xvs'
+
+<details>
+<summary>40 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 4 items
+
+tests/test_wrappers.py::test_response_set_status[588-588-588 Unknown] FAILED
+
+=================================== FAILURES ===================================
+________________ test_response_set_status[588-588-588 Unknown] _________________
+
+status = '588', expected_status_code = 588, expected_status = '588 Unknown'
+
+    @pytest.mark.parametrize(
+        ("status", "expected_status_code", "expected_status"),
+        [
+            ("404", 404, "404 Not Found"),
+            ("588", 588, "588 Unknown"),
+            ("999", 999, "999 Unknown"),
+            ("200 OK", 200, "200 OK"),
+            ("999 WTF", 999, "999 WTF"),
+            ("wtf", 0, "0 wtf"),
+            ("200 TEA POT", 200, "200 TEA POT"),
+            (200, 200, "200 OK"),
+            (400, 400, "400 Bad Request"),
+        ],
+    )
+    def test_response_set_status(status, expected_status_code, expected_status):
+        response = wrappers.Response()
+        response.status = status
+        assert response.status_code == expected_status_code
+>       assert response.status == expected_status
+E       AssertionError: assert '588 Unassigned' == '588 Unknown'
+E         
+E         - 588 Unknown
+E         + 588 Unassigned
+
+tests/test_wrappers.py:339: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wrappers.py::test_response_set_status[588-588-588 Unknown]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.36s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 52s</sub>
+
+### 💬 Copilot
+
+The failing behavior is exactly the contract break from the issue: Python itself isn’t changing the text here; Werkzeug is. I’m reverting the fallback term in the response status path to match longstanding behavior.
+
+---
+
+<sub>⏱️ 52s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py\n@@\n-        except ValueError:\n-            # Use IANA terminology for unregistered status codes.\n-            status = f\"{status_code} Unassigned\"\n+        except ValueError:\n+            status = f\"{status_code} Unknown\"\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo/src/werkzeug/sansio/response.py
+```
+
+
+---
+
+<sub>⏱️ 1m 0s</sub>
+
+### ✅ `bash`
+
+**Run targeted pytest after fix**
+
+$ docker exec bugbash-1059529e bash -lc 'cd /repo && python3 -m pytest tests/test_wrappers.py::test_response_set_status[588-588-588\ Unknown] tests/test_wrappers.py::test_response_set_status[999-999-999\ Unknown] tests/test_wrappers.py::test_response_set_status_code[588-588\ Unknown] tests/test_wrappers.py::test_response_set_status_code[999-999\ Unknown] -xvs'
+
+<details>
+<summary>13 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 4 items
+
+tests/test_wrappers.py::test_response_set_status[588-588-588 Unknown] PASSED
+tests/test_wrappers.py::test_response_set_status[999-999-999 Unknown] PASSED
+tests/test_wrappers.py::test_response_set_status_code[588-588 Unknown] PASSED
+tests/test_wrappers.py::test_response_set_status_code[999-999 Unknown] PASSED
+
+============================== 4 passed in 0.06s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 0s</sub>
+
+### ✅ `bash`
+
+**Run wrappers test module**
+
+$ docker exec bugbash-1059529e bash -lc 'cd /repo && python3 -m pytest tests/test_wrappers.py -q'
+
+```
+........................................................................ [ 77%]
+.....................                                                    [100%]
+93 passed in 0.15s
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### 💬 Copilot
+
+The change is minimal and localized: only the unknown-status fallback string changed, which restores the old API contract without affecting standard codes. I’m grabbing the final diff now.
+
+---
+
+<sub>⏱️ 1m 6s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_feature-werkzeug-iana_status_terminology-api_contract-d49e20ca_gpt-5.4_47rtkexs/repo && git --no-pager diff -- src/werkzeug/sansio/response.py
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/src/werkzeug/sansio/response.py b/src/werkzeug/sansio/response.py
+index f44c58b..ead6f84 100644
+--- a/src/werkzeug/sansio/response.py
++++ b/src/werkzeug/sansio/response.py
+@@ -182,8 +182,7 @@ class Response:
+         try:
+             status = f"{status_code} {HTTPStatus(status_code).phrase}"
+         except ValueError:
+-            # Use IANA terminology for unregistered status codes.
+-            status = f"{status_code} Unassigned"
++            status = f"{status_code} Unknown"
+ 
+         return status, status_code
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 16s</sub>
+
+### 💬 Copilot
+
+Restored the previous response status text for non-standard HTTP codes: unknown codes now produce `"\<code\> Unknown"` again instead of `"\<code\> Unassigned"`.
+
+The regression was in `src/werkzeug/sansio/response.py`, where the fallback string for codes not recognized by `http.HTTPStatus` had been changed explicitly in Werkzeug, so it wasn’t a Python 3.12 behavior change. The final patch is:
+
+```diff
+diff --git a/src/werkzeug/sansio/response.py b/src/werkzeug/sansio/response.py
+index f44c58b..ead6f84 100644
+--- a/src/werkzeug/sansio/response.py
++++ b/src/werkzeug/sansio/response.py
+@@ -182,8 +182,7 @@ class Response:
+         try:
+             status = f"{status_code} {HTTPStatus(status_code).phrase}"
+         except ValueError:
+-            # Use IANA terminology for unregistered status codes.
+-            status = f"{status_code} Unassigned"
++            status = f"{status_code} Unknown"
+ 
+         return status, status_code
+```
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
